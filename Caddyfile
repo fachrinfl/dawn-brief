@@ -1,10 +1,7 @@
-# Automatic HTTPS via Let's Encrypt. Caddy obtains certs once the DNS A records
-# (see docs/NAMECHEAP-DNS.md) point these names at the SWAS box.
 {
 	email {$ACME_EMAIL}
 }
 
-# Dashboard on the apex.
 {$APEX_DOMAIN} {
 	reverse_proxy web:3000
 }
@@ -13,7 +10,6 @@
 	reverse_proxy api:4000
 }
 
-# MinIO S3 API (object downloads for the dashboard's hotel photos).
 {$S3_DOMAIN} {
 	reverse_proxy minio:9000
 }

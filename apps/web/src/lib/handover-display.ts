@@ -24,21 +24,10 @@ import {
   Stamp,
 } from "lucide-react";
 
-// ---------------------------------------------------------------------------
-// Sections — how a handover is grouped, with plain-language guidance.
-//
-// NOTE: the API delivers `section.title` with a leading emoji (e.g. "🔥 Act
-// now"). We deliberately ignore that string for chrome and key off
-// `section.key` to pick a lucide icon + a clean, emoji-free label. Use
-// `sectionLabel()` / `SECTION_META[key].icon` instead of `section.title`.
-// ---------------------------------------------------------------------------
-
 export interface SectionMeta {
   icon: LucideIcon;
   label: string;
-  /** One-line plain-language explanation of what the section means + what to do. */
   description: string;
-  /** Accent color token used for headers / left borders. */
   accentText: string;
   accentBorder: string;
   accentBg: string;
@@ -82,7 +71,6 @@ export const SECTION_META: Record<HandoverSection["key"], SectionMeta> = {
 
 export const SECTION_ICON_FALLBACK = Flag;
 
-/** Clean, emoji-free section heading. Never render the raw `section.title`. */
 export function sectionLabel(key: HandoverSection["key"]): string {
   return SECTION_META[key]?.label ?? key;
 }
@@ -90,10 +78,6 @@ export function sectionLabel(key: HandoverSection["key"]): string {
 export function sectionIcon(key: HandoverSection["key"]): LucideIcon {
   return SECTION_META[key]?.icon ?? SECTION_ICON_FALLBACK;
 }
-
-// ---------------------------------------------------------------------------
-// Severity — how urgent a single item is.
-// ---------------------------------------------------------------------------
 
 export const SEVERITY_META: Record<
   Severity,
@@ -120,7 +104,6 @@ export function severityIcon(severity: Severity): LucideIcon {
   return SEVERITY_META[severity]?.icon ?? Info;
 }
 
-/** Tailwind classes for the left accent border per severity. */
 export function severityAccent(severity: Severity): string {
   switch (severity) {
     case "critical":
@@ -144,10 +127,6 @@ export function severityBadgeClass(severity: Severity): string {
       return "border-slate-400/30 bg-slate-500/10 text-slate-600 dark:text-slate-300";
   }
 }
-
-// ---------------------------------------------------------------------------
-// Thread state — how an issue relates to previous nights.
-// ---------------------------------------------------------------------------
 
 export const STATE_LABEL: Record<ThreadState, string> = {
   still_open: "Still open",
@@ -183,10 +162,6 @@ export function stateBadgeClass(state: ThreadState): string {
       return "border-sky-500/40 bg-sky-500/10 text-sky-700 dark:text-sky-400";
   }
 }
-
-// ---------------------------------------------------------------------------
-// Flags — per-item caveats, each with a plain-language explanation.
-// ---------------------------------------------------------------------------
 
 export const FLAG_META: Record<
   EventFlagKind,
@@ -251,10 +226,6 @@ export function flagIcon(kind: EventFlagKind): LucideIcon {
   return FLAG_META[kind]?.icon ?? Flag;
 }
 
-// ---------------------------------------------------------------------------
-// Source kind — where a raw event came from.
-// ---------------------------------------------------------------------------
-
 export const SOURCE_KIND_META: Record<
   SourceKind,
   { label: string; icon: LucideIcon }
@@ -293,12 +264,7 @@ export function flagDescription(kind: EventFlagKind, detail?: string): string {
   return detail ? `${base}${base ? " " : ""}${detail}` : base;
 }
 
-// ---------------------------------------------------------------------------
-// Date / time helpers
-// ---------------------------------------------------------------------------
-
 export function formatShiftDate(value: string): string {
-  // shiftDate is a plain YYYY-MM-DD; parse as local to avoid TZ off-by-one.
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
   const d = m
     ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]))

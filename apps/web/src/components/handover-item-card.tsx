@@ -140,7 +140,6 @@ export function HandoverItemCard({
         )}
       </div>
 
-      {/* Grounding / traceability — the whole point of the product. */}
       <Collapsible open={open} onOpenChange={setOpen}>
         <CollapsibleTrigger asChild>
           <button
@@ -227,7 +226,6 @@ function SourceEventRow({ ev }: { ev: SourceEventLite }) {
         </Badge>
       </div>
 
-      {/* The raw logged text — original language preserved. */}
       <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed">
         {ev.rawText}
       </p>

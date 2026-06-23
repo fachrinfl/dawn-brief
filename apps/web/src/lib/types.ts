@@ -1,7 +1,3 @@
-// View-model types for the dashboard API responses. Domain types come from
-// @dawn-brief/shared; here we describe the exact response shapes the API
-// returns for the list/detail endpoints (which include relations/_counts).
-
 export interface AuthUser {
   id: string;
   email: string;

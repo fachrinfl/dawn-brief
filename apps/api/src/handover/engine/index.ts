@@ -15,16 +15,11 @@ export * from './reconcile.js';
 export * from './render.js';
 export type { EngineLog, ExtractedEvent, FreetextExtractor } from './extractor.js';
 
-/** Pick the latest shift present in the data. */
 export function latestShiftDate(events: NormalizedEvent[]): string | null {
   if (events.length === 0) return null;
   return events.reduce((m, e) => (compareDate(e.shiftDate, m) > 0 ? e.shiftDate : m), events[0].shiftDate);
 }
 
-/**
- * Reconcile + render for one morning. The single grounded-handover entry point.
- * Returns the threads too so callers can snapshot the reconciliation for audit.
- */
 export function generateHandover(params: {
   hotel: { id: string; name: string };
   events: NormalizedEvent[];

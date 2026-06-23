@@ -7,15 +7,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 
 const emptySubscribe = () => () => {};
 
-/**
- * Client-side gate. We read auth state via useSyncExternalStore so the server
- * render (and first client paint) shows a skeleton, then the client resolves
- * the real value. If there's no token, bounce to /login.
- */
 export function AuthGuard({ children }: { children: React.ReactNode }) {
   const router = useRouter();
 
-  // null = not yet known (SSR / first paint), boolean = resolved on client.
   const authed = useSyncExternalStore<boolean | null>(
     emptySubscribe,
     () => isAuthenticated(),

@@ -1,11 +1,3 @@
-/**
- * Re-host hotel photos on MinIO. The seed stores Unsplash source URLs; this
- * downloads each, uploads it to the MinIO bucket (public-read), and rewrites
- * Asset.url to the public MinIO URL. Idempotent — skips assets already on MinIO.
- * Runs ON THE SERVER at deploy time (it needs the MinIO service).
- *
- *   pnpm --filter @dawn-brief/api tsx scripts/upload-assets.ts
- */
 import { Client } from 'minio';
 import { prisma } from '@dawn-brief/db';
 
@@ -46,7 +38,7 @@ async function main() {
   let uploaded = 0;
 
   for (const a of assets) {
-    if (a.url.startsWith(PUBLIC_URL)) continue; // already re-hosted
+    if (a.url.startsWith(PUBLIC_URL)) continue;
     const res = await fetch(a.url);
     if (!res.ok) {
       console.warn(`Skip ${a.key}: source fetch ${res.status}`);

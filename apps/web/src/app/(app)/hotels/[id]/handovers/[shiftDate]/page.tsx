@@ -159,7 +159,6 @@ export default function HandoverDetailPage({
     <div className="space-y-6">
       <BackLink id={id} />
 
-      {/* Hero */}
       <Card className="overflow-hidden border-l-4 border-l-amber-500">
         <CardContent className="space-y-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-3">
@@ -182,7 +181,6 @@ export default function HandoverDetailPage({
             </div>
           </div>
 
-          {/* Summary strip */}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <p className="mb-1.5 text-xs font-medium uppercase tracking-wide text-muted-foreground">
@@ -276,7 +274,6 @@ export default function HandoverDetailPage({
         </TabsContent>
       </Tabs>
 
-      {/* Secondary: provenance */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-xs text-muted-foreground">
         <span className="font-mono">run {handover.runId}</span>
         <RunLogsSheet runId={handover.runId} />

@@ -13,7 +13,6 @@ import { HealthController } from './health.controller.js';
     ConfigModule.forRoot({ isGlobal: true }),
     LoggerModule.forRoot({
       pinoHttp: {
-        // Structured JSON in prod; pretty in dev. Every request carries a reqId.
         genReqId: (req) => (req.headers['x-request-id'] as string) ?? randomUUID(),
         level: process.env.LOG_LEVEL ?? 'info',
         transport:

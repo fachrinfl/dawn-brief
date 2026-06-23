@@ -10,10 +10,6 @@ export function getToken(): string | null {
   return window.localStorage.getItem(TOKEN_KEY);
 }
 
-// Cache the parsed user so getUser() returns a STABLE reference until the raw
-// localStorage value changes. Required: useSyncExternalStore (in TopNav) compares
-// snapshots by Object.is, so returning a fresh object each call causes an
-// infinite re-render loop ("This page couldn't load").
 let cachedRaw: string | null = null;
 let cachedUser: AuthUser | null = null;
 

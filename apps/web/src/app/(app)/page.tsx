@@ -30,7 +30,6 @@ function HotelImage({ hotel }: { hotel: HotelListItem }) {
     );
   }
   return (
-    // Arbitrary remote hosts; a plain <img> avoids next/image host config churn.
     // eslint-disable-next-line @next/next/no-img-element
     <img
       src={asset.url}

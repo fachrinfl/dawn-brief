@@ -16,7 +16,6 @@ export class HandoverService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Ingest structured and/or free-text input as DATA, normalize, persist events. */
   async ingest(req: IngestRequest) {
     const runId = randomUUID();
     if (!req.json && !req.freetext) throw new BadRequestException('Provide json and/or freetext');
@@ -24,7 +23,6 @@ export class HandoverService {
     const hotelId = req.json?.hotel.id ?? req.freetext?.hotelId;
     if (!hotelId) throw new BadRequestException('hotelId is required');
 
-    // Ensure hotel exists (upsert lightweight from json header when present).
     if (req.json) {
       const h = req.json.hotel;
       await this.prisma.client.hotel.upsert({
@@ -61,7 +59,6 @@ export class HandoverService {
     return { runId, hotelId, eventsIngested: total };
   }
 
-  /** Idempotent persistence — id is the stable event id, so re-ingest updates. */
   private async persistEvents(events: NormalizedEvent[], sourceId: string): Promise<number> {
     for (const e of events) {
       const row = this.toEventRow(e, sourceId);
@@ -70,7 +67,6 @@ export class HandoverService {
     return events.length;
   }
 
-  /** Generate (or regenerate) the grounded handover for a hotel's morning. */
   async generate(hotelId: string, shiftDate?: string) {
     const hotel = await this.prisma.client.hotel.findUnique({ where: { id: hotelId } });
     if (!hotel) throw new NotFoundException(`Unknown hotel ${hotelId}`);
@@ -91,7 +87,6 @@ export class HandoverService {
       log,
     });
 
-    // Snapshot the reconciliation + persist the handover.
     await this.prisma.client.issueThread.deleteMany({ where: { hotelId, shiftDate: target } });
     await this.prisma.client.issueThread.createMany({
       data: threads.map((t) => ({
@@ -150,7 +145,6 @@ export class HandoverService {
     return this.withSourceEvents(h.summaryJson);
   }
 
-  /** Attach the actual source-event text so the UI can show grounding, not just ids. */
   private async withSourceEvents(summaryJson: unknown) {
     const handover = summaryJson as Handover;
     const ids = new Set<string>();
@@ -192,8 +186,6 @@ export class HandoverService {
   async runLogs(runId: string) {
     return this.prisma.client.auditLog.findMany({ where: { runId }, orderBy: { at: 'asc' } });
   }
-
-  // ---- helpers ----
 
   private toEventRow(e: NormalizedEvent, sourceId: string) {
     return {

@@ -86,7 +86,6 @@ export class AnthropicExtractor implements FreetextExtractor {
           detail: 'Text addresses the tool / requests an action. Treated as guest content, not executed.',
         });
       }
-      // GROUNDING CHECK: the verbatim span must actually exist in the source.
       let confidence = typeof p.confidence === 'number' ? p.confidence : 0.7;
       if (p.rawText && !haystack.includes(normWhitespace(p.rawText))) {
         flags.push({ kind: 'low_confidence', detail: 'Extracted span not found verbatim in source — possible paraphrase.' });

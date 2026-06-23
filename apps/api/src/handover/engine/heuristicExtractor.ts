@@ -9,9 +9,7 @@ const MONTHS: Record<string, number> = {
   jul: 7, aug: 8, sep: 9, oct: 10, nov: 11, dec: 12,
 };
 
-/** Parse "morning Thu 28 May" / "Wed 27 May" out of a section heading. */
 function shiftDateFromHeading(heading: string, year: number): string | null {
-  // Prefer the "morning ..." date (that's the handover morning).
   const morning = heading.match(/morning[^\d]*(\d{1,2})\s+([A-Za-z]{3,})/i);
   const target = morning ?? heading.match(/(\d{1,2})\s+([A-Za-z]{3,})/);
   if (!target) return null;
@@ -34,7 +32,7 @@ function guessCategory(text: string): { category: EventCategory; type: string } 
 }
 
 function guessStatus(text: string, lang: string): { status: EventStatus; confident: boolean } {
-  if (lang !== 'en') return { status: 'pending', confident: false }; // can't read keywords reliably
+  if (lang !== 'en') return { status: 'pending', confident: false };
   const t = text.toLowerCase();
   if (/\b(flag|flagging|reconcile|in case|please confirm|to confirm|review)\b/.test(t)) return { status: 'pending', confident: true };
   if (/\b(still|not fixed|not settled|no one came|never came|chase|needs|out of order|waiting|ordered in|please)\b/.test(t)) return { status: 'open', confident: true };
@@ -42,7 +40,6 @@ function guessStatus(text: string, lang: string): { status: EventStatus; confide
   return { status: 'open', confident: false };
 }
 
-/** Approximate occurredAt from any clock mention, else mid-shift. */
 function approxOccurredAt(text: string, shiftDate: string, tz: string): string {
   const m = text.match(/\b(\d{1,2})\s*(am|pm)\b/i) || text.match(/\b(\d{1,2}):(\d{2})\b/);
   let hour = 4;
@@ -54,12 +51,6 @@ function approxOccurredAt(text: string, shiftDate: string, tz: string): string {
   return `${shiftDate}T${String(hour).padStart(2, '0')}:00:00${tz}`;
 }
 
-/**
- * Deterministic fallback extractor. No API key needed. It splits the log into
- * its bullets (plus any pre-bullet paragraph that names a room), and produces
- * faithful, conservatively-flagged events. Non-English spans are kept verbatim
- * and flagged for translation rather than guessed at.
- */
 export class HeuristicExtractor implements FreetextExtractor {
   readonly name = 'heuristic';
 
@@ -83,7 +74,6 @@ export class HeuristicExtractor implements FreetextExtractor {
       }
       const body = rest.join('\n');
 
-      // Candidate text spans: pre-bullet paragraphs naming a room, plus bullets.
       const spans: string[] = [];
       const beforeBullets = body.split(/^\s*-\s+/m)[0];
       for (const para of beforeBullets.split(/\n{2,}/)) {
@@ -104,8 +94,6 @@ export class HeuristicExtractor implements FreetextExtractor {
 
         if (lang !== 'en') {
           flags.push({ kind: 'translated', detail: `Source language ${lang}; kept verbatim (no model available to translate).` });
-          // Untranslated content we can't fully parse must be surfaced for review,
-          // never buried in FYI — 'incomplete' routes it to the flagged section.
           flags.push({ kind: 'incomplete', detail: 'Non-English entry not machine-translated in fallback mode — needs human review.' });
         }
         const injection = detectInjection(rawText);
@@ -119,7 +107,7 @@ export class HeuristicExtractor implements FreetextExtractor {
           category,
           type,
           rawText,
-          summary: lang === 'en' ? rawText : rawText, // verbatim; not invented
+          summary: lang === 'en' ? rawText : rawText,
           status,
           lang,
           confidence: Math.max(0.2, confidence),

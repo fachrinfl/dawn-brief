@@ -1,6 +1,3 @@
-// CommonJS entry: wraps the generated Prisma client with a singleton + re-exports
-// all generated types/values. Plain JS so no build step is needed for this package;
-// the generated client ships its own .d.ts (see index.d.ts).
 const client = require('./generated/client');
 
 const globalForPrisma = globalThis;

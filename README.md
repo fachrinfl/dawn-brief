@@ -28,7 +28,7 @@ apps/api    NestJS API + engine (src/handover/engine)
 apps/web    Next.js + shadcn dashboard
 packages/shared   domain types     packages/db   Prisma schema + client + seed-data
 deploy/     Dockerfiles (build local), provision-swas.sh, deploy.sh
-docs/       NAMECHEAP-DNS.md        tasks-ticket/  build plan & status
+docs/       NAMECHEAP-DNS.md
 ```
 
 ## Try the engine in 30 seconds (no infra)
@@ -80,6 +80,6 @@ curl -s -X POST https://api.dawn-brief.xyz/api/hotels/lumen-sg/handovers/generat
 
 ## Status
 
-Engine, API, dashboard, DB, MinIO uploader, and both Docker images are **built and verified locally**.
-Deployment to the SWAS box is pending one thing: the Alibaba account needs a balance top-up (SWAS is
-prepaid-only). See `tasks-ticket/010-infra-provisioning.md`.
+Live: the dashboard is at **https://dawn-brief.xyz** and the API at **https://api.dawn-brief.xyz**,
+running on an Alibaba Cloud Simple Application Server (Jakarta) via Docker Compose behind Caddy with
+automatic TLS.

@@ -27,8 +27,6 @@ function initials(user: AuthUser | null): string {
   return base.slice(0, 2).toUpperCase();
 }
 
-// A no-op store: the session only changes via full navigation (login/logout
-// redirect), so we read it once on the client without an effect.
 const emptySubscribe = () => () => {};
 
 export function TopNav() {

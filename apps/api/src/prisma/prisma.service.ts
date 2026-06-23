@@ -1,7 +1,6 @@
 import { Injectable, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
 import { prisma } from '@dawn-brief/db';
 
-/** Thin wrapper around the shared Prisma singleton. */
 @Injectable()
 export class PrismaService implements OnModuleInit, OnModuleDestroy {
   readonly client = prisma;

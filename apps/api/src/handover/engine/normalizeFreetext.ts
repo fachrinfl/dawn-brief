@@ -4,11 +4,6 @@ import { HeuristicExtractor } from './heuristicExtractor.js';
 import { AnthropicExtractor } from './anthropicExtractor.js';
 import { dedupeFlags } from './flags.js';
 
-/**
- * Pick the best available extractor. Model-assisted when a key is present
- * (handles non-English + messy prose), deterministic otherwise. The choice is
- * logged so a bad handover can be traced to which path produced it.
- */
 export function buildFreetextExtractor(log: EngineLog): FreetextExtractor {
   const key = process.env.ANTHROPIC_API_KEY;
   if (key) {
@@ -19,7 +14,6 @@ export function buildFreetextExtractor(log: EngineLog): FreetextExtractor {
   return new HeuristicExtractor();
 }
 
-/** Run extraction (with fallback on model failure) and wrap into NormalizedEvent. */
 export async function normalizeFreetext(
   hotelId: string,
   sourceId: string,

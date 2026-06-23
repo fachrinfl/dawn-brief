@@ -1,6 +1,5 @@
 import type { EventCategory, EventStatus } from '@dawn-brief/shared';
 
-/** Map a source `type` string onto our coarse operational category. */
 export function categorize(type: string): EventCategory {
   const t = type.toLowerCase();
   if (/(maintenance|facilities|aircon|leak|repair)/.test(t)) return 'maintenance';
@@ -15,20 +14,14 @@ export function categorize(type: string): EventCategory {
   return 'unknown';
 }
 
-/** Normalize a source status string onto our lifecycle enum. */
 export function normalizeStatus(raw: string): EventStatus {
   const s = raw.toLowerCase().trim();
-  // Check "unresolved"/"open" BEFORE "resolved" — "unresolved" contains "resolved".
   if (/unresolved|outstanding|not\s+resolved|^open$/.test(s)) return 'open';
   if (/pending|await|review|investigat/.test(s)) return 'pending';
   if (/resolved|closed|done|settled|fixed|complete/.test(s)) return 'resolved';
-  return 'open'; // unknown defaults to open — safer to surface than to hide
+  return 'open';
 }
 
-/**
- * Base severity hint per category. Reconciliation refines this using status,
- * flags (deadlines, safety, imminent checkout) and thread age.
- */
 export function baseSeverity(category: EventCategory): 'critical' | 'attention' | 'fyi' {
   switch (category) {
     case 'compliance':

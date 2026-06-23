@@ -25,7 +25,6 @@ const STATE_LABEL: Record<ThreadState, string> = {
   new_tonight: 'New tonight',
 };
 
-/** Route a thread to exactly one section. Critical stays "on fire" even if flagged. */
 function sectionFor(t: IssueThread): HandoverSection['key'] {
   if (t.state === 'newly_resolved') return 'fyi';
   if (t.severity === 'critical') return 'act_now';
@@ -47,7 +46,7 @@ function threadToItem(t: IssueThread): HandoverItem {
     state: t.state,
     category: t.category,
     room: t.room,
-    sourceEventIds: t.eventIds, // grounding — never empty (validated below)
+    sourceEventIds: t.eventIds,
     flags: t.flags,
   };
 }
@@ -59,10 +58,6 @@ const SECTION_META: Record<HandoverSection['key'], { title: string }> = {
   fyi: { title: 'ℹ️ FYI' },
 };
 
-/**
- * Build the action-first handover from reconciled threads. Validates grounding
- * (every item must cite source events) and renders both structured + markdown.
- */
 export function render(params: {
   hotelId: string;
   hotelName: string;
@@ -81,7 +76,6 @@ export function render(params: {
 
   for (const t of threads) {
     const item = threadToItem(t);
-    // GROUNDING GATE: refuse to emit an ungrounded statement.
     if (!item.sourceEventIds || item.sourceEventIds.length === 0) {
       throw new Error(`Ungrounded handover item ${item.id} — no source events`);
     }

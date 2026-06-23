@@ -1,13 +1,3 @@
-/**
- * Seed dawn-brief. Idempotent. Loads:
- *  - users (admin + manager)
- *  - Lumen Boutique Hotel (the take-home sample: events.json + the free-text night)
- *  - a second realistic hotel (Aurora Riverside, Bangkok) with its own week
- *  - hotel photos (Unsplash URLs; the deploy step re-hosts them on MinIO)
- * then generates a grounded handover for every night present.
- *
- *   DATABASE_URL=... pnpm --filter @dawn-brief/api tsx scripts/seed.ts
- */
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { randomUUID } from 'node:crypto';
@@ -40,7 +30,6 @@ async function ensureUsers() {
   console.log(`Users: ${users.map((u) => u.email).join(', ')}  (passwords: dawnbrief-admin / dawnbrief-manager)`);
 }
 
-/** Persist raw + normalized events for a hotel, then generate a handover per night. */
 async function ingestAndGenerate(opts: {
   header: { id: string; name: string; city?: string; rooms: number; timezone: string };
   jsonEvents: RawJsonPayload['events'];
@@ -53,7 +42,6 @@ async function ingestAndGenerate(opts: {
     update: { name: header.name, city: header.city, rooms: header.rooms, timezone: header.timezone },
   });
 
-  // wipe prior derived data for a clean idempotent reseed
   await prisma.shiftEvent.deleteMany({ where: { hotelId: header.id } });
   await prisma.handover.deleteMany({ where: { hotelId: header.id } });
   await prisma.issueThread.deleteMany({ where: { hotelId: header.id } });
@@ -118,7 +106,6 @@ async function ensureAssets(hotelId: string, photos: { url: string; alt: string;
 async function main() {
   await ensureUsers();
 
-  // 1) Lumen Boutique Hotel — the take-home sample, verbatim.
   const lumen = JSON.parse(readFileSync(resolve(SEED_DIR, 'lumen-sg.events.json'), 'utf8')) as RawJsonPayload;
   const lumenMd = readFileSync(resolve(SEED_DIR, 'lumen-sg.night-logs.md'), 'utf8');
   await ingestAndGenerate({
@@ -130,7 +117,6 @@ async function main() {
     { url: 'https://images.unsplash.com/photo-1566073771259-6a8506099945?w=1200&q=80', alt: 'Lumen Boutique Hotel exterior', credit: 'Unsplash' },
   ]);
 
-  // 2) Aurora Riverside — second realistic hotel (Bangkok, +07:00).
   const { AURORA_EVENTS, AURORA_MD } = await import('./seed-aurora.js');
   await ingestAndGenerate({
     header: { id: 'aurora-bkk', name: 'Aurora Riverside Hotel', city: 'Bangkok', rooms: 86, timezone: '+07:00' },

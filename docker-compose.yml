@@ -1,6 +1,3 @@
-# dawn-brief production stack — runs on the SWAS box.
-# Images are BUILT LOCALLY and shipped via `docker save | ssh docker load`
-# (see deploy/deploy.sh). The server never runs `docker build`.
 name: dawn-brief
 
 services:
@@ -11,7 +8,6 @@ services:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
-    # tuned for a 1 GB box
     command: >
       postgres -c shared_buffers=128MB -c max_connections=40
                -c work_mem=4MB -c effective_cache_size=256MB

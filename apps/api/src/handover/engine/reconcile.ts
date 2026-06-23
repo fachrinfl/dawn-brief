@@ -6,15 +6,6 @@ import { dedupeFlags } from './flags.js';
 const SEV_RANK: Record<Severity, number> = { fyi: 0, attention: 1, critical: 2 };
 const maxSev = (a: Severity, b: Severity): Severity => (SEV_RANK[a] >= SEV_RANK[b] ? a : b);
 
-/**
- * Derive the linking key for an event. Same key ⇒ same underlying matter,
- * linked across nights.
- *  - Passport/immigration compliance is one matter regardless of room (the
- *    scanner backlog spans several rooms) → keyed by topic, not room.
- *  - Otherwise room+category is the natural thread (e.g. room 112 maintenance,
- *    room 309 finance) — distinct matters in the same room stay distinct.
- *  - Room-less events fall back to a topic keyword, or their own id (no merge).
- */
 function keyFor(e: NormalizedEvent): string {
   const text = `${e.type} ${e.summary} ${e.rawText}`.toLowerCase();
   if (e.category === 'compliance' && /(passport|immigration|scan|tm30|registration)/.test(text)) {
@@ -37,7 +28,6 @@ function severityFor(category: NormalizedEvent['category'], status: string, text
   if (flags.some((f) => f.kind === 'needs_approval' || f.kind === 'contradiction')) {
     sev = maxSev(sev, 'attention');
   }
-  // Awareness-only incidents that were de-escalated on the night.
   if (category === 'incident' && /declined|okay|fine|awareness/i.test(text) && status !== 'open') {
     sev = 'attention';
   }
@@ -56,14 +46,7 @@ export interface ReconcileResult {
   threads: IssueThread[];
 }
 
-/**
- * Reconcile all events for a hotel into issue threads, classified relative to
- * `targetShiftDate` (the morning we're handing over to). Past-resolved threads
- * are dropped; we only carry forward what's still actionable plus what was
- * resolved or opened on the target night.
- */
 export function reconcile(hotelId: string, events: NormalizedEvent[], targetShiftDate: string): ReconcileResult {
-  // Only what we could know by this morning.
   const visible = events.filter((e) => compareDate(e.shiftDate, targetShiftDate) <= 0);
 
   const groups = new Map<string, NormalizedEvent[]>();
@@ -79,11 +62,10 @@ export function reconcile(hotelId: string, events: NormalizedEvent[], targetShif
     const firstShift = group.reduce((m, e) => (compareDate(e.shiftDate, m) < 0 ? e.shiftDate : m), latest.shiftDate);
     const latestShift = group.reduce((m, e) => (compareDate(e.shiftDate, m) > 0 ? e.shiftDate : m), group[0].shiftDate);
 
-    // State relative to the target morning.
     let state: ThreadState;
     if (latest.status === 'resolved') {
       if (compareDate(latestShift, targetShiftDate) === 0) state = 'newly_resolved';
-      else continue; // resolved on a prior morning — already handed over, drop it
+      else continue;
     } else if (compareDate(firstShift, targetShiftDate) < 0) {
       state = 'still_open';
     } else {
@@ -112,7 +94,6 @@ export function reconcile(hotelId: string, events: NormalizedEvent[], targetShif
     });
   }
 
-  // Order: critical first, then attention, then fyi; newly_resolved sinks within a tier.
   threads.sort((a, b) => {
     if (SEV_RANK[b.severity] !== SEV_RANK[a.severity]) return SEV_RANK[b.severity] - SEV_RANK[a.severity];
     const stateRank = (t: ThreadState) => (t === 'still_open' ? 0 : t === 'new_tonight' ? 1 : 2);

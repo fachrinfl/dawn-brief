@@ -43,5 +43,5 @@ pnpm-debug.log*
 tmp/
 *.local
 
-# Candidate test repo (embedded; data copied to packages/db/seed-data)
+# Local-only scratch (never published)
 test-candidate/

@@ -1,15 +1,10 @@
 #!/usr/bin/env bash
 # Provision the Simple Application Server for dawn-brief.
-# PREREQUISITE: the Alibaba account must have balance — SWAS is prepaid only
-# (a $0 balance fails with SYNC_PAYMENT_NOT_SUPPORT). Top up ~$15 first.
-#
-#   aliyun CLI profile "dawn-brief" must be configured.
-#   Usage: bash deploy/provision-swas.sh
 set -euo pipefail
 
 REGION=ap-southeast-5
-PLAN=swas.s.c2m1s30b1.linux            # 2 vCPU / 1 GB / 30 GB / 200 Mbps / 1 IPv4 — $5/mo
-IMAGE=3e8eea0c00a04ff0b34a3ad8f1df455a # Ubuntu 24.04 (Jakarta)
+PLAN=swas.s.c2m1s30b1.linux
+IMAGE=3e8eea0c00a04ff0b34a3ad8f1df455a
 KEY=~/.ssh/dawn-brief-swas
 
 echo "Creating SWAS instance (1-month prepaid)…"
@@ -31,7 +26,6 @@ done
 
 echo "Generating + binding SSH key pair…"
 if [ ! -f "$KEY" ]; then ssh-keygen -t ed25519 -N "" -C dawn-brief-swas -f "$KEY"; fi
-# Bind our public key to the instance (so we can SSH with $KEY).
 aliyun swas-open create-keypair --region "$REGION" --biz-region-id "$REGION" \
   --key-pair-name dawn-brief-swas --public-key-body "$(cat "$KEY".pub)" 2>/dev/null || true
 aliyun swas-open attach-keypair --region "$REGION" --biz-region-id "$REGION" \

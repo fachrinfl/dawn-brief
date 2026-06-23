@@ -1,13 +1,5 @@
 import type { EventFlag } from '@dawn-brief/shared';
 
-/**
- * Derive grounding flags from a single event's text. These are the "don't paper
- * over it" signals: incomplete info, unverifiable claims, proposed actions that
- * lack authorization, and internal contradictions. Multiple may apply.
- *
- * Purely lexical and conservative — false positives just route an item to the
- * "flagged" section for a human, which is the safe direction.
- */
 export function deriveFlags(text: string): EventFlag[] {
   const flags: EventFlag[] = [];
   const t = text.toLowerCase();

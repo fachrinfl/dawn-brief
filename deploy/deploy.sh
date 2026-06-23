@@ -1,8 +1,5 @@
 #!/usr/bin/env bash
-# Build images LOCALLY (linux/amd64), ship to the SWAS box, run the stack.
-# The server NEVER builds — it only loads pre-built images and runs compose.
-#
-#   SERVER_IP=1.2.3.4 [SSH_KEY=~/.ssh/dawn-brief-swas] bash deploy/deploy.sh
+# Build images locally (linux/amd64), ship to the SWAS box, run the stack.
 set -euo pipefail
 
 SERVER_IP="${SERVER_IP:?set SERVER_IP=<swas public ip>}"

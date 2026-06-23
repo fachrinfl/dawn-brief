@@ -8,7 +8,6 @@ import { GenerateDto, IngestDto } from './dto.js';
 export class HandoverController {
   constructor(private readonly handover: HandoverService) {}
 
-  /** Ingest structured + free-text input (data, not files). */
   @Post('ingest')
   ingest(@Body() dto: IngestDto) {
     return this.handover.ingest(dto);
@@ -34,7 +33,6 @@ export class HandoverController {
     return this.handover.getByDate(hotelId, shiftDate);
   }
 
-  /** Provenance: every structured log line for a run — which hotel, night, why. */
   @Get('runs/:runId/logs')
   runLogs(@Param('runId') runId: string) {
     return this.handover.runLogs(runId);

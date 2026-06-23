@@ -16,14 +16,9 @@ export class ApiError extends Error {
 
 interface FetchOptions extends Omit<RequestInit, "body"> {
   body?: unknown;
-  /** Skip attaching the bearer token (e.g. login). */
   anonymous?: boolean;
 }
 
-/**
- * Typed fetch helper. Injects the API base URL and bearer token, JSON-encodes
- * the body, and surfaces a 401 by clearing the session and bouncing to /login.
- */
 export async function apiFetch<T>(
   path: string,
   options: FetchOptions = {},
@@ -64,7 +59,7 @@ export async function apiFetch<T>(
           : String(data.message);
       }
     } catch {
-      /* ignore parse errors */
+      // ignore
     }
     throw new ApiError(res.status, message);
   }

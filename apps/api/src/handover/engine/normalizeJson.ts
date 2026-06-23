@@ -5,10 +5,6 @@ import { detectInjection } from './injection.js';
 import { deriveFlags, dedupeFlags } from './flags.js';
 import { shiftDateFor } from './shift.js';
 
-/**
- * Normalize structured events. These are high-confidence (confidence=1): the
- * fields are explicit and the id is stable, so it's the perfect grounding anchor.
- */
 export function normalizeJsonEvents(hotelId: string, sourceId: string, events: RawJsonEvent[]): NormalizedEvent[] {
   return events.map((e) => {
     const flags = deriveFlags(e.description);
@@ -20,7 +16,6 @@ export function normalizeJsonEvents(hotelId: string, sourceId: string, events: R
     let category = categorize(e.type);
     if (injection.detected) {
       flags.push({ kind: 'prompt_injection', detail: injection.detail });
-      // Never let injected text drive state — pin to a human-review posture.
       status = 'pending';
       category = 'note';
     }
@@ -37,7 +32,7 @@ export function normalizeJsonEvents(hotelId: string, sourceId: string, events: R
       room: e.room ?? extractRoomHint(e.description),
       guest: e.guest,
       rawText: e.description,
-      summary: e.description, // already English & explicit
+      summary: e.description,
       status,
       lang,
       confidence: 1,
