@@ -21,6 +21,7 @@
     "@nestjs/platform-express": "^10.4.15",
     "bcryptjs": "^2.4.3",
     "class-transformer": "^0.5.1",
+    "minio": "^8.0.2",
     "class-validator": "^0.14.1",
     "nestjs-pino": "^4.2.0",
     "passport": "^0.7.0",

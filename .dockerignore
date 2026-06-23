@@ -1,0 +1,12 @@
+**/node_modules
+**/.next
+**/dist
+**/.turbo
+packages/db/generated
+test-candidate
+.git
+*.tar
+*.tar.gz
+*.log
+.env
+.env.*

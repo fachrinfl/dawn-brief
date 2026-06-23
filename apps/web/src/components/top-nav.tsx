@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 import { LogOut, Sunrise } from "lucide-react";
 import { clearSession, getUser } from "@/lib/auth";
 import type { AuthUser } from "@/lib/types";
@@ -27,13 +27,17 @@ function initials(user: AuthUser | null): string {
   return base.slice(0, 2).toUpperCase();
 }
 
+// A no-op store: the session only changes via full navigation (login/logout
+// redirect), so we read it once on the client without an effect.
+const emptySubscribe = () => () => {};
+
 export function TopNav() {
   const router = useRouter();
-  const [user, setUser] = useState<AuthUser | null>(null);
-
-  useEffect(() => {
-    setUser(getUser());
-  }, []);
+  const user = useSyncExternalStore<AuthUser | null>(
+    emptySubscribe,
+    () => getUser(),
+    () => null,
+  );
 
   function logout() {
     clearSession();
