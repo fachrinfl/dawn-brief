@@ -1,0 +1,161 @@
+// dawn-brief data model.
+// Postgres. Grounding-first: normalized events are the atoms every handover
+// statement points back to; threads and handovers store source event ids.
+
+generator client {
+  provider = "prisma-client-js"
+  output   = "../generated/client"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  admin
+  manager
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String
+  role         UserRole @default(manager)
+  createdAt    DateTime @default(now())
+}
+
+model Hotel {
+  id        String   @id // slug, e.g. "lumen-sg"
+  name      String
+  city      String?
+  rooms     Int
+  timezone  String   @default("+08:00")
+  createdAt DateTime @default(now())
+
+  assets       Asset[]
+  rawSources   RawSource[]
+  events       ShiftEvent[]
+  threads      IssueThread[]
+  handovers    Handover[]
+  auditLogs    AuditLog[]
+}
+
+/// Verbatim input as received (JSON batch or free-text). Immutable audit of truth.
+model RawSource {
+  id          String   @id @default(cuid())
+  hotelId     String
+  kind        String // "json" | "freetext"
+  receivedAt  DateTime @default(now())
+  ingestRunId String
+  payload     Json
+
+  hotel  Hotel        @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  events ShiftEvent[]
+
+  @@index([hotelId, ingestRunId])
+}
+
+/// One normalized event — the grounding atom.
+model ShiftEvent {
+  id         String   @id @default(cuid())
+  hotelId    String
+  sourceId   String
+  sourceKind String // "json" | "freetext"
+  externalId String? // original events.json id, if any
+  occurredAt DateTime
+  shiftDate  String // YYYY-MM-DD (morning the shift hands to)
+  category   String
+  type       String
+  room       String?
+  guest      String?
+  rawText    String
+  summary    String
+  status     String // open | resolved | pending
+  lang       String   @default("en")
+  confidence Float    @default(1)
+  flags      Json     @default("[]")
+  createdAt  DateTime @default(now())
+
+  hotel  Hotel     @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+  source RawSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+
+  @@unique([hotelId, externalId])
+  @@index([hotelId, shiftDate])
+  @@index([hotelId, room])
+}
+
+/// A reconciled thread linking events across nights about the same matter.
+model IssueThread {
+  id          String   @id @default(cuid())
+  hotelId     String
+  key         String // dedupe key, e.g. "maintenance:112"
+  title       String
+  category    String
+  room        String?
+  firstSeenAt DateTime
+  lastSeenAt  DateTime
+  state       String // still_open | newly_resolved | new_tonight (relative to a shiftDate)
+  severity    String // critical | attention | fyi
+  shiftDate   String // the morning this snapshot was computed for
+  eventIds    Json     @default("[]")
+  flags       Json     @default("[]")
+  createdAt   DateTime @default(now())
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId, shiftDate])
+  @@index([hotelId, key])
+}
+
+/// A generated handover for one morning.
+model Handover {
+  id          String   @id @default(cuid())
+  hotelId     String
+  shiftDate   String // YYYY-MM-DD
+  generatedAt DateTime @default(now())
+  runId       String
+  headline    String
+  summaryJson Json // full Handover DTO (sections, items, stats)
+  markdown    String
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@unique([hotelId, shiftDate])
+  @@index([hotelId])
+}
+
+/// Structured provenance log — answers which hotel, which night, why.
+model AuditLog {
+  id          String   @id @default(cuid())
+  hotelId     String
+  shiftDate   String?
+  runId       String
+  stage       String
+  level       String
+  message     String
+  contextJson Json?
+  at          DateTime @default(now())
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([runId])
+  @@index([hotelId, shiftDate])
+}
+
+/// Object-store asset (hotel/room photo) stored in MinIO.
+model Asset {
+  id        String   @id @default(cuid())
+  hotelId   String
+  bucket    String
+  key       String
+  url       String
+  alt       String?
+  credit    String? // unsplash attribution
+  createdAt DateTime @default(now())
+
+  hotel Hotel @relation(fields: [hotelId], references: [id], onDelete: Cascade)
+
+  @@index([hotelId])
+}
