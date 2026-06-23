@@ -4,9 +4,14 @@
 	email {$ACME_EMAIL}
 }
 
-# Apex serves the dashboard directly (no app. subdomain).
+# Dashboard on the apex.
 {$APEX_DOMAIN} {
 	reverse_proxy web:3000
+}
+
+# Courtesy redirect: old app. subdomain -> apex.
+{$APP_DOMAIN} {
+	redir https://{$APEX_DOMAIN}{uri}
 }
 
 {$API_DOMAIN} {
