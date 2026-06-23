@@ -1,4 +1,4 @@
-# 090 — Deploy, TLS, curl verification  ·  STATUS: TODO
+# 090 — Deploy, TLS, curl verification  ·  STATUS: DONE (live)
 
 ## Steps
 - [ ] docker compose up full stack on ECS
@@ -14,3 +14,10 @@
 ## Outputs
 - Deployed URLs + sample curl (for DECISIONS / submission)
 </content>
+
+## LIVE (2026-06-23)
+- Dashboard: https://dawn-brief.xyz
+- API: https://api.dawn-brief.xyz/api/health
+- S3/photos: https://s3.dawn-brief.xyz
+- SWAS Jakarta i=91e34655ace94354b6c0c5a1992aeb9d ip=8.215.71.201
+- Logins: admin@dawn-brief.xyz / dawnbrief-admin · manager@dawn-brief.xyz / dawnbrief-manager
