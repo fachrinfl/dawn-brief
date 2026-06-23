@@ -3,34 +3,26 @@
 import { use, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, ChevronRight, Loader2, Sparkles } from "lucide-react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  FileText,
+  Loader2,
+  MapPin,
+  Sparkles,
+  Sunrise,
+} from "lucide-react";
 import { toast } from "sonner";
 import type { Handover } from "@dawn-brief/shared";
 
 import { apiFetch } from "@/lib/api";
 import type { HotelDetail, HotelHandoverSummary } from "@/lib/types";
+import { formatShiftDate } from "@/lib/handover-display";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-
-function formatDate(value: string): string {
-  const d = new Date(value);
-  if (Number.isNaN(d.getTime())) return value;
-  return d.toLocaleDateString(undefined, {
-    weekday: "short",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-}
 
 export default function HotelDetailPage({
   params,
@@ -73,79 +65,120 @@ export default function HotelDetailPage({
 
   if (error) {
     return (
-      <Alert variant="destructive">
-        <AlertTitle>Could not load hotel</AlertTitle>
-        <AlertDescription>{error}</AlertDescription>
-      </Alert>
+      <div className="space-y-4">
+        <BackLink />
+        <Alert variant="destructive">
+          <AlertTitle>Could not load hotel</AlertTitle>
+          <AlertDescription>{error}</AlertDescription>
+        </Alert>
+      </div>
     );
   }
 
   if (!hotel) {
     return (
       <div className="space-y-4">
-        <Skeleton className="h-8 w-64" />
-        <Skeleton className="h-32 w-full" />
-        <Skeleton className="h-32 w-full" />
+        <BackLink />
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-24 w-full rounded-xl" />
+        <Skeleton className="h-24 w-full rounded-xl" />
       </div>
     );
   }
 
+  const latest = hotel.handovers[0];
+
   return (
     <div className="space-y-6">
-      <Link
-        href="/"
-        className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
-      >
-        <ArrowLeft className="h-4 w-4" /> All hotels
-      </Link>
+      <BackLink />
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-semibold">{hotel.name}</h1>
-          <p className="text-sm text-muted-foreground">
-            {hotel.city} · {hotel.rooms} rooms · {hotel.timezone}
+          <p className="mt-0.5 inline-flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+            <span className="inline-flex items-center gap-1">
+              <MapPin className="h-3.5 w-3.5" />
+              {hotel.city}
+            </span>
+            <span aria-hidden>·</span>
+            <span>{hotel.rooms} rooms</span>
+            <span aria-hidden>·</span>
+            <span>{hotel.timezone}</span>
           </p>
         </div>
-        <Button onClick={generate} disabled={generating}>
-          {generating ? (
-            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-          ) : (
-            <Sparkles className="mr-2 h-4 w-4" />
+        <div className="flex flex-wrap gap-2">
+          {latest && (
+            <Button asChild>
+              <Link href={`/hotels/${id}/handovers/${latest.shiftDate}`}>
+                <Sunrise className="mr-2 h-4 w-4" />
+                Open latest handover
+              </Link>
+            </Button>
           )}
-          Generate handover
-        </Button>
+          <Button
+            variant={latest ? "outline" : "default"}
+            onClick={generate}
+            disabled={generating}
+          >
+            {generating ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Sparkles className="mr-2 h-4 w-4" />
+            )}
+            Generate handover
+          </Button>
+        </div>
       </div>
 
       <Separator />
 
       <div>
-        <h2 className="mb-3 text-lg font-medium">Handovers</h2>
+        <h2 className="text-lg font-semibold">Handovers</h2>
+        <p className="mb-4 text-sm text-muted-foreground">
+          Each entry below is one morning&apos;s handover, most recent first.
+          Open one to see what to act on first and the events behind it.
+        </p>
+
         {hotel.handovers.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            No handovers yet. Use “Generate handover” to create one.
-          </p>
+          <Card>
+            <CardContent className="flex flex-col items-center gap-2 py-12 text-center">
+              <FileText className="h-8 w-8 text-muted-foreground" />
+              <p className="text-sm font-medium">No handovers yet</p>
+              <p className="max-w-sm text-sm text-muted-foreground">
+                Use &ldquo;Generate handover&rdquo; to reconcile the latest
+                night&apos;s events into a morning brief.
+              </p>
+            </CardContent>
+          </Card>
         ) : (
           <div className="space-y-3">
-            {hotel.handovers.map((h: HotelHandoverSummary) => (
+            {hotel.handovers.map((h: HotelHandoverSummary, i) => (
               <Link
                 key={h.shiftDate}
                 href={`/hotels/${id}/handovers/${h.shiftDate}`}
-                className="block"
+                className="group block"
               >
-                <Card className="transition-colors hover:border-foreground/30">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-center justify-between gap-3">
-                      <CardTitle className="text-base">
-                        {formatDate(h.shiftDate)}
-                      </CardTitle>
-                      <ChevronRight className="h-4 w-4 text-muted-foreground" />
+                <Card className="border-l-4 border-l-amber-500/70 transition-all hover:border-foreground/30 hover:shadow-sm">
+                  <CardContent className="flex items-center justify-between gap-3 p-4">
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-medium">
+                          {formatShiftDate(h.shiftDate)}
+                        </span>
+                        {i === 0 && (
+                          <span className="rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wide text-amber-700 dark:text-amber-400">
+                            Latest
+                          </span>
+                        )}
+                      </div>
+                      <p className="truncate text-sm text-muted-foreground">
+                        {h.headline}
+                      </p>
                     </div>
-                  </CardHeader>
-                  <CardContent className="flex flex-col gap-2">
-                    <p className="text-sm">{h.headline}</p>
-                    <Badge variant="outline" className="w-fit font-mono text-xs">
-                      run {h.runId}
-                    </Badge>
+                    <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-muted-foreground transition-colors group-hover:text-foreground">
+                      <span className="hidden sm:inline">Read</span>
+                      <ChevronRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
                   </CardContent>
                 </Card>
               </Link>
@@ -154,5 +187,16 @@ export default function HotelDetailPage({
         )}
       </div>
     </div>
+  );
+}
+
+function BackLink() {
+  return (
+    <Link
+      href="/"
+      className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+    >
+      <ArrowLeft className="h-4 w-4" /> All hotels
+    </Link>
   );
 }

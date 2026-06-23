@@ -70,15 +70,18 @@ export default function LoginPage() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-background p-4">
-      <Card className="w-full max-w-sm">
+    <main className="flex min-h-screen items-center justify-center bg-gradient-to-b from-amber-500/5 to-background p-4">
+      <Card className="w-full max-w-sm shadow-lg">
         <CardHeader className="space-y-2 text-center">
           <div className="flex justify-center">
-            <Sunrise className="h-8 w-8 text-amber-500" />
+            <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-500/10">
+              <Sunrise className="h-7 w-7 text-amber-500" />
+            </span>
           </div>
           <CardTitle className="text-xl">dawn-brief</CardTitle>
-          <CardDescription>
-            Sign in to read night-shift handovers
+          <CardDescription className="text-balance">
+            The night shift, briefed for your morning — every line traced back to
+            what the front desk logged.
           </CardDescription>
         </CardHeader>
         <CardContent>
