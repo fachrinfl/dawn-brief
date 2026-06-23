@@ -9,11 +9,6 @@
 	reverse_proxy web:3000
 }
 
-# Courtesy redirect: old app. subdomain -> apex.
-{$APP_DOMAIN} {
-	redir https://{$APEX_DOMAIN}{uri}
-}
-
 {$API_DOMAIN} {
 	reverse_proxy api:4000
 }
