@@ -157,6 +157,24 @@ export interface HandoverSection {
   items: HandoverItem[];
 }
 
+/** A trimmed source event, attached to a handover so the UI can show the
+ * actual logged text behind every grounded statement. */
+export interface SourceEventLite {
+  id: string;
+  occurredAt: string;
+  shiftDate: string;
+  room: string | null;
+  guest: string | null;
+  type: string;
+  category: EventCategory;
+  status: EventStatus;
+  sourceKind: SourceKind;
+  summary: string;
+  rawText: string;
+  lang: string;
+  flags: EventFlag[];
+}
+
 export interface Handover {
   id: string;
   hotelId: string;
@@ -169,6 +187,8 @@ export interface Handover {
   headline: string; // one-line "what's on fire" summary
   sections: HandoverSection[];
   markdown: string;
+  /** map of eventId -> source event, attached at read time for grounding UI */
+  sourceEvents?: Record<string, SourceEventLite>;
   /** counts for quick scanning */
   stats: {
     critical: number;

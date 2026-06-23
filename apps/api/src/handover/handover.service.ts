@@ -1,6 +1,6 @@
 import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
-import type { IngestRequest, NormalizedEvent } from '@dawn-brief/shared';
+import type { Handover, IngestRequest, NormalizedEvent, SourceEventLite } from '@dawn-brief/shared';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { createRunLogger } from '../common/run-logger.js';
 import {
@@ -139,7 +139,7 @@ export class HandoverService {
       orderBy: { shiftDate: 'desc' },
     });
     if (!h) throw new NotFoundException('No handover generated yet');
-    return h.summaryJson;
+    return this.withSourceEvents(h.summaryJson);
   }
 
   async getByDate(hotelId: string, shiftDate: string) {
@@ -147,7 +147,37 @@ export class HandoverService {
       where: { hotelId_shiftDate: { hotelId, shiftDate } },
     });
     if (!h) throw new NotFoundException('No handover for that date');
-    return h.summaryJson;
+    return this.withSourceEvents(h.summaryJson);
+  }
+
+  /** Attach the actual source-event text so the UI can show grounding, not just ids. */
+  private async withSourceEvents(summaryJson: unknown) {
+    const handover = summaryJson as Handover;
+    const ids = new Set<string>();
+    for (const s of handover.sections ?? []) {
+      for (const it of s.items) for (const id of it.sourceEventIds) ids.add(id);
+    }
+    if (ids.size === 0) return { ...handover, sourceEvents: {} };
+    const rows = await this.prisma.client.shiftEvent.findMany({ where: { id: { in: [...ids] } } });
+    const sourceEvents: Record<string, SourceEventLite> = {};
+    for (const r of rows) {
+      sourceEvents[r.id] = {
+        id: r.id,
+        occurredAt: r.occurredAt.toISOString(),
+        shiftDate: r.shiftDate,
+        room: r.room,
+        guest: r.guest,
+        type: r.type,
+        category: r.category as SourceEventLite['category'],
+        status: r.status as SourceEventLite['status'],
+        sourceKind: r.sourceKind as SourceEventLite['sourceKind'],
+        summary: r.summary,
+        rawText: r.rawText,
+        lang: r.lang,
+        flags: (r.flags as unknown as SourceEventLite['flags']) ?? [],
+      };
+    }
+    return { ...handover, sourceEvents };
   }
 
   async listForHotel(hotelId: string) {
