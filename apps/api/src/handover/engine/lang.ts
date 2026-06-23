@@ -10,6 +10,8 @@ export function detectLang(text: string): string {
   if (/[぀-ヿ]/.test(text)) return 'ja';
   // Hangul
   if (/[가-힯]/.test(text)) return 'ko';
+  // Thai
+  if (/[฀-๿]/.test(text)) return 'th';
   // Arabic
   if (/[؀-ۿ]/.test(text)) return 'ar';
   // Cyrillic

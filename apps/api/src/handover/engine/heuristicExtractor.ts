@@ -23,7 +23,7 @@ function shiftDateFromHeading(heading: string, year: number): string | null {
 
 function guessCategory(text: string): { category: EventCategory; type: string } {
   const t = text.toLowerCase();
-  if (/aircon|compressor|leak|drip|carpet|maintenance|repair|out of order/.test(t)) return { category: 'maintenance', type: 'maintenance' };
+  if (/aircon|compressor|leak|drip|carpet|maintenance|repair|out of order|out of service|lift|elevator|pump|broken/.test(t)) return { category: 'maintenance', type: 'maintenance' };
   if (/passport|immigration|护照/.test(t)) return { category: 'compliance', type: 'compliance' };
   if (/deposit|charge|no-?show|refund|invoice|费用|押金/.test(t)) return { category: 'finance', type: 'finance_note' };
   if (/safe|保险箱|keycard|lock|现金/.test(t)) return { category: 'security', type: 'security' };
@@ -104,7 +104,9 @@ export class HeuristicExtractor implements FreetextExtractor {
 
         if (lang !== 'en') {
           flags.push({ kind: 'translated', detail: `Source language ${lang}; kept verbatim (no model available to translate).` });
-          flags.push({ kind: 'low_confidence', detail: 'Non-English free text not machine-translated in fallback mode.' });
+          // Untranslated content we can't fully parse must be surfaced for review,
+          // never buried in FYI — 'incomplete' routes it to the flagged section.
+          flags.push({ kind: 'incomplete', detail: 'Non-English entry not machine-translated in fallback mode — needs human review.' });
         }
         const injection = detectInjection(rawText);
         if (injection.detected) flags.push({ kind: 'prompt_injection', detail: injection.detail });

@@ -17,11 +17,11 @@ const maxSev = (a: Severity, b: Severity): Severity => (SEV_RANK[a] >= SEV_RANK[
  */
 function keyFor(e: NormalizedEvent): string {
   const text = `${e.type} ${e.summary} ${e.rawText}`.toLowerCase();
-  if (e.category === 'compliance' && /(passport|immigration|scan)/.test(text)) {
+  if (e.category === 'compliance' && /(passport|immigration|scan|tm30|registration)/.test(text)) {
     return 'compliance:passport';
   }
   if (e.room) return `${e.category}:${e.room}`;
-  const topic = ['leak', 'wifi', 'breakfast', 'walk-in', 'walk_in', 'parcel', 'water']
+  const topic = ['lift', 'elevator', 'leak', 'wifi', 'breakfast', 'walk-in', 'walk_in', 'parcel', 'water', 'pool']
     .find((k) => text.includes(k));
   return topic ? `${e.category}:${topic}` : `${e.category}:${e.id}`;
 }

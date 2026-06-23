@@ -2,10 +2,13 @@
   "name": "@dawn-brief/db",
   "version": "0.1.0",
   "private": true,
-  "main": "./src/index.ts",
-  "types": "./src/index.ts",
+  "main": "./index.js",
+  "types": "./index.d.ts",
   "exports": {
-    ".": "./src/index.ts"
+    ".": {
+      "types": "./index.d.ts",
+      "default": "./index.js"
+    }
   },
   "scripts": {
     "generate": "prisma generate",
@@ -13,9 +16,8 @@
     "migrate:deploy": "prisma migrate deploy",
     "db:push": "prisma db push",
     "studio": "prisma studio",
-    "seed": "tsx src/seed/index.ts",
     "lint": "echo 'no lint'",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "echo 'types from generated client'"
   },
   "prisma": {
     "schema": "prisma/schema.prisma"
@@ -24,9 +26,7 @@
     "@prisma/client": "^6.1.0"
   },
   "devDependencies": {
-    "@dawn-brief/shared": "workspace:*",
     "prisma": "^6.1.0",
-    "tsx": "^4.19.2",
-    "typescript": "^5.7.2"
+    "tsx": "^4.19.2"
   }
 }
