@@ -42,3 +42,6 @@ pnpm-debug.log*
 .cache/
 tmp/
 *.local
+
+# Candidate test repo (embedded; data copied to packages/db/seed-data)
+test-candidate/
